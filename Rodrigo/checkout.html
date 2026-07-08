@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout — Minimal Tech</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        :root{
+            --bg:#FFFFFF; --bg-2:#F8FAFC; --accent:#6B46FF; --accent-dark:#4C2BDC; --muted:#64748b; --border:rgba(15,23,42,0.04);
+            --shadow:0 20px 50px rgba(16,24,40,0.06);
+        }
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:var(--bg-2);color:#0f172a}
+        .splash-screen{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff8f0 0%,#ffffff 100%);overflow:hidden}
+        .splash-logo{display:flex;align-items:center;gap:14px;animation:splashSlide 1.8s cubic-bezier(.2,.85,.2,1) forwards}
+        .splash-mark{width:72px;height:72px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff9b45 0%,#ff6b1a 100%);box-shadow:0 16px 40px rgba(255,107,26,0.24)}
+        .splash-name{font-size:1.7rem;font-weight:800;color:#ff6b1a;letter-spacing:.04em}
+        .splash-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility .4s ease}
+        @keyframes splashSlide{0%{opacity:0;transform:translateX(-140px) scale(.88)}30%{opacity:1;transform:translateX(0) scale(1)}70%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(140px) scale(.9)}}
+        header.appbar{position:fixed;left:0;right:0;top:0;backdrop-filter:blur(8px);background:rgba(255,255,255,0.75);border-bottom:1px solid rgba(2,6,23,0.04);z-index:40}
+        .bar-inner{max-width:1180px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between}
+        .brand-text{font-weight:700;color:var(--accent-dark)}
+        main{max-width:1180px;margin:100px auto;padding:0 22px 80px}
+        .grid{display:grid;grid-template-columns:1fr 380px;gap:28px}
+        .card{background:var(--bg);border-radius:18px;padding:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
+        h2{margin:0 0 14px}
+        label{display:block;color:var(--muted);margin-bottom:8px;font-size:0.95rem}
+        input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#fbfbff;outline:none}
+        input:focus,select:focus{box-shadow:0 6px 22px rgba(76,43,220,0.08);border-color:var(--accent)}
+        .payment-options{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+        .pay-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;background:#fff;min-height:48px}
+        .pay-card input{width:auto;margin:0;flex-shrink:0;accent-color:var(--accent)}
+        .pay-card strong{display:inline-block;line-height:1.2}
+        .summary{display:flex;flex-direction:column;gap:12px}
+        .total{font-weight:800;color:var(--accent);font-size:1.6rem}
+        .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-dark));color:white;border:none;padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:700}
+        .btn-ghost{background:transparent;border:1px solid var(--border);padding:10px 12px;border-radius:12px;cursor:pointer}
+        @media(max-width:960px){.grid{grid-template-columns:1fr}.bar-inner{padding:12px}}
+    </style>
+</head>
+<body>
+    <div id="splashScreen" class="splash-screen" aria-hidden="true">
+        <div class="splash-logo">
+            <div class="splash-mark" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 8h12M8 4h8M7 12h10M9 16h6" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="splash-name">MaxClean</div>
+        </div>
+    </div>
+
+    <header class="appbar"><div class="bar-inner"><div class="brand-text">MaxClean — Checkout</div><button onclick="location.href='api.html'" class="btn-ghost">Voltar para loja</button></div></header>
+
+    <main>
+        <div class="grid">
+            <div class="card">
+                <h2>Dados do Cliente</h2>
+                <div style="display:grid;gap:12px;margin-top:12px">
+                    <div>
+                        <label for="nome">Nome completo</label>
+                        <input id="nome" type="text" placeholder="Seu nome" />
+                    </div>
+                    <div>
+                        <label for="email">E‑mail</label>
+                        <input id="email" type="email" placeholder="seu@email.com" />
+                    </div>
+                    <div>
+                        <label for="telefone">Telefone</label>
+                        <input id="telefone" type="tel" placeholder="(00) 00000‑0000" />
+                    </div>
+                </div>
+
+                <h2 style="margin-top:20px">Forma de pagamento</h2>
+                <div class="payment-options">
+                    <label class="pay-card"><input type="radio" name="pagamento" value="pix" checked /> <strong>PIX</strong></label>
+                    <label class="pay-card"><input type="radio" name="pagamento" value="credito" /> <strong>Cartão de Crédito</strong></label>
+                    <label class="pay-card"><input type="radio" name="pagamento" value="debito" /> <strong>Débito</strong></label>
+                </div>
+
+                <div style="margin-top:18px;display:flex;gap:10px">
+                    <button id="confirmarBtn" class="btn-primary">Confirmar pagamento</button>
+                    <button id="cancelBtn" class="btn-ghost">Cancelar</button>
+                </div>
+            </div>
+
+            <aside class="card">
+                <h2>Resumo do pedido</h2>
+                <div id="resumoTabela" style="display:grid;gap:12px;margin-top:12px"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+                    <div style="color:var(--muted)">Total</div>
+                    <div class="total" id="resumoTotal">R$ 0,00</div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const splashScreen = document.getElementById('splashScreen');
+        if(splashScreen){setTimeout(()=>splashScreen.classList.add('is-hidden'),1800)}
+
+        const resumoTabela = document.getElementById('resumoTabela');
+        const resumoTotal = document.getElementById('resumoTotal');
+        const confirmarBtn = document.getElementById('confirmarBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        function carregarResumo(){
+            const compra = JSON.parse(localStorage.getItem('lojaCarrinho')||'{"produtos":[],"total":0}');
+            resumoTabela.innerHTML='';
+            compra.produtos.forEach(i=>{
+                const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.gap='12px';
+                const imagemUrl = i.imagem || '';
+                const thumbHtml = imagemUrl
+                    ? `<img src="${imagemUrl}" alt="${i.produto}" style="width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">`
+                    : `<div style="width:48px;height:48px;border-radius:10px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-weight:700">${i.produto.slice(0,2)}</div>`;
+                row.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex:1">${thumbHtml}<div><div style="font-weight:700">${i.produto}</div><div style="color:var(--muted);font-size:0.9rem">${i.categoria}</div></div></div><div style="text-align:right">${i.quantidade} x R$ ${i.valor_unitario.toFixed(2)}<div style="font-weight:800;margin-top:6px">R$ ${(i.quantidade*i.valor_unitario).toFixed(2)}</div></div>`;
+                resumoTabela.appendChild(row);
+            });
+            resumoTotal.textContent = 'R$ '+(compra.total||0).toFixed(2);
+        }
+
+        function validar(){
+            const nome=document.getElementById('nome').value.trim(); const email=document.getElementById('email').value.trim(); const tel=document.getElementById('telefone').value.trim();
+            if(!nome){alert('Informe o nome');return false}
+            if(!email){alert('Informe o e‑mail');return false}
+            if(!tel){alert('Informe o telefone');return false}
+            return true
+        }
+
+        confirmarBtn.addEventListener('click',()=>{
+            if(!validar()) return;
+            const forma = document.querySelector('input[name="pagamento"]:checked').value;
+            // simular confirmação
+            localStorage.removeItem('lojaCarrinho');
+            localStorage.setItem('lastOrder', JSON.stringify({time:Date.now(), method:forma}));
+            window.location.href='success.html';
+        });
+
+        cancelBtn.addEventListener('click',()=>{window.location.href='api.html'})
+        carregarResumo();
+    </script>
+
+</body>
+</html>

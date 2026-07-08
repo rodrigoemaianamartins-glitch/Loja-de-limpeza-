@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MaxClean — Produtos de Limpeza</title>
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        :root{
+            --bg: #FFFFFF;
+            --bg-2: #0F172A;
+            --accent: #DC2626; /* vermelho futebol */
+            --accent-dark: #991B1B; /* vermelho escuro */
+            --blue-soft: #DBEAFE;
+            --muted: #64748b;
+            --glass: rgba(255,255,255,0.85);
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --shadow-soft: 0 10px 30px rgba(16,24,40,0.06);
+            --gold: #FBBF24;
+            --cyan: #06B6D4;
+            --green: #10B981;
+            --orange: #F97316;
+        }
+
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg-2); color:#0f172a}
+
+        .splash-screen{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff8f0 0%,#ffffff 100%);overflow:hidden}
+        .splash-logo{display:flex;align-items:center;gap:14px;animation:splashSlide 1.8s cubic-bezier(.2,.85,.2,1) forwards}
+        .splash-mark{width:72px;height:72px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff9b45 0%,#ff6b1a 100%);box-shadow:0 16px 40px rgba(255,107,26,0.24)}
+        .splash-name{font-size:1.7rem;font-weight:800;color:#ff6b1a;letter-spacing:.04em}
+        .splash-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility .4s ease}
+        @keyframes splashSlide{0%{opacity:0;transform:translateX(-140px) scale(.88)}30%{opacity:1;transform:translateX(0) scale(1)}70%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(140px) scale(.9)}}
+
+        /* Header glass */
+        header.appbar{position:fixed;left:0;right:0;top:0;backdrop-filter:blur(8px);background:var(--glass);border-bottom:1px solid rgba(15,23,42,0.03);z-index:40}
+        .bar-inner{max-width:1180px;margin:0 auto;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+        .logo{display:flex;align-items:center;gap:12px}
+        .brand-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--blue-soft),var(--accent));display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft)}
+        .brand-text{font-weight:700;color:var(--accent-dark);font-size:1.125rem}
+        .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:linear-gradient(90deg,var(--accent),var(--accent-dark));color:white;padding:12px 16px;border-radius:999px;box-shadow:0 12px 28px rgba(76,43,220,0.18);opacity:0;pointer-events:none;transition:all .25s ease;z-index:70}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+        /* cart button */
+        .cart-btn{position:relative;background:transparent;border:none;padding:8px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+        .cart-count{position:absolute;top:-6px;right:-6px;background:var(--accent);color:white;padding:6px 8px;border-radius:999px;font-weight:700;font-size:0.75rem;box-shadow:0 6px 18px rgba(107,70,255,0.14)}
+
+        main{max-width:1180px;margin:110px auto 80px;padding:0 22px}
+
+        .hero{background:linear-gradient(135deg,#FEE2E2 0%,#FECACA 25%,#FEF3C7 50%,#DBEAFE 75%,#FDE2E4 100%);border-radius:24px;padding:36px;display:flex;align-items:center;gap:24px;box-shadow:var(--shadow-soft)}
+        .hero .title{font-size:1.6rem;font-weight:800;color:var(--accent-dark);margin:0}
+        .hero p{margin:6px 0 0;color:var(--muted)}
+
+        /* filters */
+        .filters{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
+        .pill{padding:8px 14px;border-radius:999px;background:transparent;border:2px solid transparent;color:var(--muted);cursor:pointer;transition:all .2s ease;background:white;border:1px solid #E5E7EB}
+        .pill.active{background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:white;box-shadow:0 10px 30px rgba(124,58,237,0.3);border:none}
+        .pill:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.1)}
+
+        /* grid */
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+        .card{background:white;border-radius:20px;padding:18px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:12px;transition:transform .18s ease,box-shadow .18s ease;overflow:hidden;border:3px solid transparent}
+        .card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(2,6,23,0.15)}
+        .card.cat-atacante{border-color:#DC2626}
+        .card.cat-meia{border-color:#3B82F6}
+        .card.cat-defesa{border-color:#10B981}
+        .card.cat-goleiro{border-color:#F97316}
+        .card.cat-lenda{border-color:#FBBF24}
+        .card.cat-promessa{border-color:#8B5CF6}
+        .thumb{height:124px;border-radius:14px;background:linear-gradient(135deg,#FEE2E2,#FECACA);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;overflow:hidden;position:relative}
+        .thumb::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(220,38,38,0.1),rgba(59,130,246,0.1));pointer-events:none}
+        .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+        .modal .thumb{height:260px}
+        .meta{display:flex;justify-content:space-between;align-items:center}
+        .name{font-weight:700;color:var(--accent-dark)}
+        .price{font-weight:800;color:var(--accent)}
+
+        .card-actions{display:flex;gap:10px;margin-top:auto}
+        .btn-ghost{background:transparent;border:1px solid rgba(15,23,42,0.08);padding:10px 12px;border-radius:14px;cursor:pointer;color:var(--muted);transition:all .2s ease}
+        .btn-ghost:hover{background:#F3F4F6;border-color:#D1D5DB}
+        .btn-primary{background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 100%);color:white;border:none;padding:12px 14px;border-radius:14px;cursor:pointer;font-weight:700;transition:all .2s ease;box-shadow:0 6px 16px rgba(124,58,237,0.3)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.4)}
+
+        /* product modal */
+        .overlay{position:fixed;inset:0;background:rgba(2,6,23,0.36);display:none;align-items:center;justify-content:center;z-index:50}
+        .overlay.open{display:flex}
+        .modal{width:920px;max-width:94%;background:var(--bg);border-radius:20px;padding:28px;display:flex;gap:24px;box-shadow:0 30px 80px rgba(2,6,23,0.28)}
+        .modal .left{flex:1}
+        .modal .right{width:340px}
+
+        /* cart drawer */
+        .drawer{position:fixed;right:18px;top:90px;width:380px;background:var(--bg);border-radius:18px;padding:18px;box-shadow:0 30px 60px rgba(2,6,23,0.18);z-index:60;display:none}
+        .drawer.open{display:block}
+        .drawer .line{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        .small{font-size:0.875rem;color:var(--muted)}
+        .empty-state{padding:22px 16px;border:1px dashed rgba(107,70,255,0.24);border-radius:14px;background:linear-gradient(135deg,rgba(107,70,255,0.04),rgba(232,240,255,0.7));text-align:center;color:var(--muted)}
+
+        footer{max-width:1180px;margin:40px auto 60px;padding:0 22px;color:var(--muted);font-size:0.9rem}
+
+        @media(max-width:720px){.modal{flex-direction:column}.drawer{right:12px;top:80px;width:92%}}
+
+        /* welcome modal */
+        .welcome-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+        .welcome-modal{width:540px;max-width:90%;background:linear-gradient(135deg,#F3E8FF 0%,#EFF6FF 50%,#F0FDF4 100%);border-radius:28px;padding:48px 36px;text-align:center;box-shadow:0 40px 100px rgba(2,6,23,0.3);animation:welcomeSlide .5s cubic-bezier(.34,.1,.68,1)}
+        @keyframes welcomeSlide{0%{opacity:0;transform:scale(.92) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+        .welcome-icon{font-size:3.5rem;margin-bottom:16px;animation:welcomeBounce 2s ease-in-out infinite}
+        @keyframes welcomeBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        .welcome-title{font-size:1.8rem;font-weight:800;color:#1F2937;margin-bottom:12px}
+        .welcome-subtitle{color:var(--muted);font-size:1rem;margin-bottom:28px}
+        .welcome-categories{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+        .welcome-cat-btn{padding:14px 16px;border-radius:16px;border:2px solid transparent;background:white;font-weight:600;cursor:pointer;transition:all .2s ease;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+        .welcome-cat-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.12)}
+        .welcome-cat-btn.cat1{color:#DC2626}
+        .welcome-cat-btn.cat2{color:#3B82F6}
+        .welcome-cat-btn.cat3{color:#10B981}
+        .welcome-cat-btn.cat4{color:#F97316}
+        .welcome-cat-btn.cat5{color:#FBBF24}
+        .welcome-cat-btn.cat6{color:#8B5CF6}
+        .welcome-cat-btn.cat7{color:#DC2626}
+        .welcome-close{background:white;border:none;padding:12px 24px;border-radius:12px;cursor:pointer;font-weight:700;color:var(--accent);transition:all .2s;margin-top:8px}
+        .welcome-close:hover{background:var(--accent);color:white}
+
+        /* clear cart button */
+        .btn-clear-cart{background:linear-gradient(135deg,#FF4757 0%,#FF6348 50%,#FFA502 100%);color:white;border:none;padding:12px 14px;border-radius:14px;cursor:pointer;font-weight:700;transition:all .3s ease;box-shadow:0 8px 20px rgba(255,71,87,0.3);position:relative;overflow:hidden}
+        .btn-clear-cart::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.3),rgba(255,255,255,0));transform:translateX(-100%);transition:transform .6s}
+        .btn-clear-cart:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 30px rgba(255,71,87,0.4)}
+        .btn-clear-cart:hover::before{transform:translateX(100%)}
+        .btn-clear-cart:active{transform:translateY(-1px) scale(1.02)}
+
+        /* quantity control buttons */
+        .btn-qty-control{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-weight:700;font-size:1rem;transition:all .2s ease;box-shadow:0 2px 6px rgba(124,58,237,0.2)}
+        .btn-qty-control:hover{transform:scale(1.1);box-shadow:0 4px 10px rgba(124,58,237,0.3)}
+        .btn-qty-control:active{transform:scale(0.95)}
+    </style>
+</head>
+<body>
+    <div id="splashScreen" class="splash-screen" aria-hidden="true">
+        <div class="splash-logo">
+            <div class="splash-mark" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 8h12M8 4h8M7 12h10M9 16h6" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="splash-name">MaxClean</div>
+        </div>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div id="welcomeOverlay" class="welcome-overlay">
+        <div class="welcome-modal">
+            <div class="welcome-icon">🧽</div>
+            <h2 class="welcome-title">Bem-vindo à MaxClean!</h2>
+            <p class="welcome-subtitle">Qual categoria de produtos você quer explorar?</p>
+            <div class="welcome-categories">
+                <button class="welcome-cat-btn cat1" onclick="filterByCategory('Sabão')">🧼 Sabão</button>
+                <button class="welcome-cat-btn cat2" onclick="filterByCategory('Limpeza')">🧽 Limpeza</button>
+                <button class="welcome-cat-btn cat3" onclick="filterByCategory('Cuidados')">✨ Cuidados</button>
+                <button class="welcome-cat-btn cat4" onclick="filterByCategory('Desinfetante')">🧴 Desinfetante</button>
+                <button class="welcome-cat-btn cat5" onclick="filterByCategory('Acessórios')">🧹 Acessórios</button>
+                <button class="welcome-cat-btn cat6" onclick="filterByCategory('Amaciante')">🌸 Amaciante</button>
+            </div>
+            <button class="welcome-close" onclick="closeWelcome()">Ver Todos os Produtos</button>
+        </div>
+    </div>
+
+    <header class="appbar">
+        <div class="bar-inner">
+            <div class="logo">
+                <div class="brand-text">🧼 MaxClean</div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:14px">
+                <button class="cart-btn" id="openCartBtn" aria-label="Abrir carrinho">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="small" style="color:var(--muted)">Meu Carrinho</span>
+                    <div class="cart-count" id="cartCount">0</div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                <h2 class="title">Produtos de Limpeza para Toda a Casa</h2>
+                <p>Encontre soluções práticas para cozinha, banheiro, lavanderia e muito mais, com eficiência e fragrância.</p>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+                <div id="productCount" style="font-weight:700;color:var(--accent-dark)">0 Produtos</div>
+                <div style="color:var(--muted)">MaxClean — Limpeza diaria com confiança</div>
+            </div>
+        </section>
+
+        <div class="filters" id="filters"></div>
+
+        <section class="grid" id="productGrid"></section>
+    </main>
+
+    <div class="drawer" id="cartDrawer" aria-hidden>
+        <div class="line"><strong>Seu Carrinho de Limpeza</strong><button id="closeCart" class="btn-ghost">Fechar</button></div>
+        <div id="cartItems" style="display:grid;gap:12px;margin-bottom:12px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div class="small">Total</div>
+            <div style="font-weight:800;color:var(--accent)" id="cartTotal">R$ 0,00</div>
+        </div>
+       <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+    <button id="clearCartBtn" class="btn-clear-cart">
+        🗑️ Limpar Carrinho
+    </button>
+
+    <div style="display:flex;gap:10px">
+        <button id="continueBtn" class="btn-ghost">
+            Continuar Explorando
+        </button>
+
+        <button id="goCheckout" class="btn-primary" style="flex:1">
+            Finalizar Seleção
+        </button>
+    </div>
+</div>
+    </div>
+
+    <div class="overlay" id="productModal">
+        <div class="modal" role="dialog" aria-modal="true">
+            <div class="left">
+                <div class="thumb" id="modalThumb">IMAGEM</div>
+            </div>
+            <div class="right">
+                <h3 id="modalName" style="margin:0 0 8px"></h3>
+                <div id="modalPrice" style="font-weight:800;color:var(--accent);margin-bottom:12px"></div>
+                <p id="modalDesc" style="color:var(--muted);margin-bottom:16px"></p>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
+                    <button id="qtyMinus" class="btn-ghost">-</button>
+                    <div id="qtyVal" style="min-width:36px;text-align:center">1</div>
+                    <button id="qtyPlus" class="btn-ghost">+</button>
+                </div>
+                <div style="display:flex;gap:10px">
+                    <button id="addToCartModal" class="btn-primary" style="flex:1">Adicionar ao Carrinho</button>
+                    <button id="closeModal" class="btn-ghost">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>© 2026 MaxClean — Produtos de Limpeza para o seu dia a dia 🧼</footer>
+
+    <div id="cartToast" class="toast" aria-live="polite"></div>
+
+    <script>
+        /* data */
+        const produtos = [
+            {id:1,produto:'Sabonete Líquido Premium',categoria:'Sabão',quantidade:40,valor_unitario:14.90,descricao:'Sabonete líquido premium para limpeza suave e fragrância delicada.',imagem:'https://cdn.awsli.com.br/1771/1771042/produto/79093115/sab--salvia-e-alercim-500ml-jnvcdjcl0b.png'},
+            {id:2,produto:'Shampoo para Carpete',categoria:'Limpeza',quantidade:32,valor_unitario:18.50,descricao:'Remove manchas e sujeiras profundas com facilidade, deixando o carpete limpo e perfumado.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-2JRiHxgsbSLwBP-_xyB5WcVdSgDrIT4dVBibcqAaya1mcvCWQKP-mGo&s=10'},
+            {id:3,produto:'Cera para Chão',categoria:'Cuidados',quantidade:28,valor_unitario:22.90,descricao:'Protege e realça o brilho do piso, oferecendo acabamento uniforme e duradouro.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFrZ7ZIwuIebMEdIGhMH01kHmZKLjbH1UHXc8B9Mh0XQ&s=10'},
+            {id:4,produto:'Sanitizante de Ar',categoria:'Desinfetante',quantidade:50,valor_unitario:16.90,descricao:'Ideal para deixar ambientes frescos, limpos e com ação desinfetante.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvbSJradtSfCxlouQeKFNp1D3IqY0V2YgDzeOeLt97lg&s=10'},
+            {id:5,produto:'Pano de Microfibra',categoria:'Acessórios',quantidade:36,valor_unitario:10.50,descricao:'Absorve bem e é reutilizável para limpar superfícies e móveis com eficiência.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU5wkpVXX2l86yQ3VubNAEme57Cx9fbFr3P1vPNwhN9Q&s=10'},
+            {id:6,produto:'Vinagre Branco',categoria:'Limpeza',quantidade:24,valor_unitario:9.80,descricao:'Ótimo para limpar vidros, pisos e remover resíduos com praticidade.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5pvAyuH2LuEIcasW1GZTsTLl89qdD-smsWeMYfSXuKg&s=10'},
+            {id:7,produto:'Bicarbonato de Sódio',categoria:'Limpeza',quantidade:18,valor_unitario:8.20,descricao:'Versátil para limpeza, neutralização de odores e cuidados domésticos.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRMSXzHxiz1xYuzxgj33pfpmk_6RCXZ0GA3jea639Lzg&s=10'},
+            {id:8,produto:'Desengordurante Forte',categoria:'Detergente',quantidade:22,valor_unitario:12.40,descricao:'Remove gordura com força e ajuda na limpeza de cozinha e áreas pesadas.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_2Wh3rFpUPPb9NULDJfraO5R7iamVHeirLZJDqPF7jQ&s=10'},
+            {id:9,produto:'Amaciante Floral',categoria:'Amaciante',quantidade:30,valor_unitario:13.70,descricao:'Fragrância floral para roupas macias, perfumadas e com toque agradável.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKT0UNzs1WXQ3WITxqkYQjnCAEu166359YkAArgzbpOQ&s=10'},
+            {id:10,produto:'Secante para Vidros',categoria:'Limpeza',quantidade:20,valor_unitario:11.60,descricao:'Facilita a limpeza de vidros sem deixar resíduos e manchas.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMIiOjLLTzrb-uLceOWtqHk1IU31eA8srpWmx5Uc6ewg&s=10'},
+            {id:11,produto:'Rodilho Anti-Pó',categoria:'Acessórios',quantidade:15,valor_unitario:19.90,descricao:'Apoia a limpeza de ambientes com menos esforço e mais praticidade.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTGQO6dFbYq0hd2x9tJG-T0PgKJN58agG7NSctfk4EYA&s=10'},
+            {id:12,produto:'Mop com Balde',categoria:'Acessórios',quantidade:14,valor_unitario:34.90,descricao:'Conjunto prático para lavar pisos com mais conforto e eficiência.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyA-28rbnVgCCBqdBAkYVH-I7BzdbNlYErWAMqJ0C85g&s=10'},
+            {id:13,produto:'Luvas de Borracha',categoria:'Acessórios',quantidade:26,valor_unitario:7.90,descricao:'Proteção confortável para limpeza doméstica e tarefas de rotina.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmq8N3RqQRnKZAoxDB2bt2u7DJOL-uLYNvmFL6Oh6gMQ&s=10'},
+            {id:14,produto:'Sabão em Barra Premium',categoria:'Sabão',quantidade:33,valor_unitario:6.90,descricao:'Sabão em barra com desempenho forte e acabamento confiável para uso diário.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYIReKVzMYZhDh3IV05juPZkJzpHtVUC08fBG774TgmQ&s=10'},
+            {id:15,produto:'Limpador Multiuso Concentrado',categoria:'Limpeza',quantidade:29,valor_unitario:15.40,descricao:'Concentrado para remover sujeira em diversas superfícies da casa.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRP15YhwCkJNAARA6QJjuAyT2F7uP4B6mtwmF3xRg0Yyg&s=10'},
+            {id:16,produto:'Odorizador de Ambientes',categoria:'Desinfetante',quantidade:17,valor_unitario:18.80,descricao:'Perfeito para eliminar odores e deixar o ambiente com aroma agradável.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBnexXIQgJIKlmG7_RlWjzTzfMJ-9vVJN0ZW-HJunIlQ&s=10'},
+            {id:17,produto:'Detergente Neutro',categoria:'Detergente',quantidade:23,valor_unitario:10.20,descricao:'Detergente suave para lavar louças e utensílios com segurança.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8FNNlq6wqjoapTgXU9d8CNT3_CrFzcdg7eY-42GNGcg&s=10'},
+            {id:18,produto:'Creme Limpador',categoria:'Limpeza',quantidade:21,valor_unitario:13.10,descricao:'Ideal para remover manchas resistentes em superficies variadas.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShhnItrlXN7967SG8wiV64BEBkIBvULdhNDV6uWo64Qg&s=10'},
+            {id:19,produto:'Amaciante Concentrado',categoria:'Amaciante',quantidade:19,valor_unitario:15.30,descricao:'Concentrado com ação perfumante e maciez duradoura para tecidos.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfPCWtpf64jtG5Vhl8qAR21JKN6rbIxBy4i9oSbXEjAQ&s=10'},
+            {id:20,produto:'Espanador com Cabo',categoria:'Acessórios',quantidade:16,valor_unitario:24.50,descricao:'Prático para limpar cantos, teto e áreas de difícil acesso.',imagem:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4a3vWvS_CfERHJ1ItIcF8qVrluRblaa3FjouSQio60w&s=10'}
+        ];
+
+        /* state */
+        let cart = JSON.parse(localStorage.getItem('loja.cart')||'[]');
+        let activeCategory = 'Todos';
+
+        /* welcome modal functions */
+        function closeWelcome(){
+            document.getElementById('welcomeOverlay').style.display = 'none';
+        }
+
+        function filterByCategory(category){
+            activeCategory = category;
+            closeWelcome();
+            renderFilters();
+            renderProducts();
+        }
+
+        /* elements */
+        const productGrid = document.getElementById('productGrid');
+        const filtersEl = document.getElementById('filters');
+        const cartCount = document.getElementById('cartCount');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const cartToast = document.getElementById('cartToast');
+
+        function money(v){return 'R$ '+v.toFixed(2)}
+        function showToast(message){
+            cartToast.textContent = message;
+            cartToast.classList.add('show');
+            clearTimeout(showToast.timeout);
+            showToast.timeout = setTimeout(()=>cartToast.classList.remove('show'), 1400);
+        }
+
+        /* render filters */
+        function renderFilters(){
+            const cats = ['Todos',...Array.from(new Set(produtos.map(p=>p.categoria)))];
+            filtersEl.innerHTML = '';
+            cats.forEach(c=>{
+                const btn = document.createElement('button'); btn.className='pill'+(c===activeCategory?' active':''); btn.textContent=c; btn.onclick=()=>{activeCategory=c;renderFilters();renderProducts()};
+                filtersEl.appendChild(btn);
+            });
+        }
+
+        function renderProducts(){
+            const list = produtos.filter(p=> activeCategory==='Todos' || p.categoria===activeCategory);
+            productGrid.innerHTML='';
+            list.forEach(p=>{
+                const catClass = 'cat-' + p.categoria.toLowerCase();
+                const el = document.createElement('article'); el.className='card '+catClass;
+                el.innerHTML = `
+                    <div class="thumb"><img src="${p.imagem}" alt="${p.produto}"></div>
+                    <div class="meta"><div class="name">${p.produto}</div><div class="price">R$ ${p.valor_unitario.toFixed(2)}</div></div>
+                    <div style="color:var(--muted);font-size:0.92rem">${p.categoria} • Estoque: ${p.quantidade}</div>
+                    <div class="card-actions">
+                        <button class="btn-ghost" data-id="${p.id}" onclick="openModal(${p.id})">Ver detalhes</button>
+                        <button class="btn-primary" onclick="quickAdd(${p.id})">Adicionar</button>
+                    </div>`;
+                productGrid.appendChild(el);
+            });
+        }
+
+        function updateCartUI(){
+            cartCount.textContent = cart.reduce((a,b)=>a+b.quantidade,0);
+            localStorage.setItem('loja.cart',JSON.stringify(cart));
+            cartItems.innerHTML='';
+            let total=0;
+
+            if(cart.length===0){
+                cartItems.innerHTML = '<div class="empty-state"><strong>Seu carrinho está vazio</strong><div style="margin-top:8px">Adicione seus primeiros produtos de limpeza para organizar sua casa.</div></div>';
+                cartTotal.textContent = money(total);
+                return;
+            }
+
+            cart.forEach(item=>{
+                const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.gap='8px'; row.style.padding='10px'; row.style.background='#F9FAFB'; row.style.borderRadius='10px';
+                const produtoRef = produtos.find(p=>p.id===item.id);
+                const imagemUrl = item.imagem || produtoRef?.imagem || '';
+                const thumbHtml = imagemUrl
+                    ? `<img src="${imagemUrl}" alt="${item.produto}" style="width:100%;height:100%;object-fit:cover">`
+                    : `<span>${item.produto.slice(0,2)}</span>`;
+                row.innerHTML = `<div style="display:flex;gap:12px;align-items:center;flex:1"><div style="width:48px;height:48px;border-radius:8px;overflow:hidden;background:#FEE2E2;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700">${thumbHtml}</div><div><div style="font-weight:700;color:#0f172a">${item.produto}</div><div style="color:var(--muted);font-size:0.85rem">${item.categoria}</div></div></div><div style="text-align:center"><div style="font-weight:800;color:var(--accent)">${money(item.valor_unitario)}</div><div style="display:flex;gap:6px;align-items:center;margin-top:4px"><button class="btn-qty-control" onclick="decrementCart(${item.id})">−</button><span style="min-width:30px;text-align:center;font-weight:700">${item.quantidade}</span><button class="btn-qty-control" onclick="incrementCart(${item.id})">+</button></div><div style="color:var(--accent);font-weight:700;font-size:0.9rem;margin-top:4px">${money(item.valor_unitario * item.quantidade)}</div></div><button class="btn-ghost" style="padding:6px 8px;color:#DC2626" onclick="removeFromCart(${item.id})">🗑️</button>`;
+                cartItems.appendChild(row);
+                total += item.valor_unitario * item.quantidade;
+            });
+            cartTotal.textContent = money(total);
+        }
+
+        function incrementCart(id){
+            const item = cart.find(i=>i.id===id);
+            const prod = produtos.find(p=>p.id===id);
+            if(item && prod && prod.quantidade>0){
+                item.quantidade+=1;
+                prod.quantidade-=1;
+                renderProducts();
+                updateCartUI();
+            }else if(prod && prod.quantidade===0){
+                showToast('Sem estoque disponível');
+            }
+        }
+
+        function decrementCart(id){
+            const item = cart.find(i=>i.id===id);
+            const prod = produtos.find(p=>p.id===id);
+            if(item && item.quantidade>1){
+                item.quantidade-=1;
+                prod.quantidade+=1;
+                renderProducts();
+                updateCartUI();
+            }else if(item && item.quantidade===1){
+                removeFromCart(id);
+            }
+        }
+
+        function quickAdd(id){
+            const p = produtos.find(x=>x.id===id); if(!p||p.quantidade<1){showToast('Produto indisponível no momento');return}
+            const inCart = cart.find(i=>i.id===id);
+            if(inCart){inCart.quantidade+=1; if(!inCart.imagem) inCart.imagem = p.imagem;}else{cart.push({id:p.id,produto:p.produto,categoria:p.categoria,quantidade:1,valor_unitario:p.valor_unitario,imagem:p.imagem})}
+            p.quantidade-=1; renderProducts(); updateCartUI(); showToast(`${p.produto} foi adicionado! 🧼`);
+        }
+
+        function removeFromCart(id){
+            const idx = cart.findIndex(i=>i.id===id); if(idx===-1) return;
+            const item = cart[idx];
+            const prod = produtos.find(p=>p.id===id); if(prod) prod.quantidade += item.quantidade;
+            cart.splice(idx,1); renderProducts(); updateCartUI();
+        }
+
+        function clearCart(){
+    if(cart.length === 0){
+        showToast('O carrinho já está vazio.');
+        return;
+    }
+
+    cart.forEach(item => {
+        const produto = produtos.find(p => p.id === item.id);
+        if(produto){
+            produto.quantidade += item.quantidade;
+        }
+    });
+
+    cart = [];
+
+   renderProducts();
+updateCartUI();
+
+cartDrawer.classList.remove('open');
+
+showToast('🗑️ Carrinho esvaziado com sucesso!');
+}
+
+        /* modal */
+        const overlay = document.getElementById('productModal');
+        const modalName = document.getElementById('modalName');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalThumb = document.getElementById('modalThumb');
+        const qtyVal = document.getElementById('qtyVal');
+        let modalQty = 1; let modalId=null;
+
+        function openModal(id){
+            const p = produtos.find(x=>x.id===id); if(!p) return; modalId=id; modalQty=1; qtyVal.textContent='1'; modalName.textContent=p.produto; modalPrice.textContent=money(p.valor_unitario); modalDesc.textContent=p.descricao; modalThumb.innerHTML = `<img src="${p.imagem}" alt="${p.produto}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`; overlay.classList.add('open');
+        }
+        document.getElementById('closeModal').onclick=()=>overlay.classList.remove('open');
+        document.getElementById('qtyPlus').onclick=()=>{modalQty++; qtyVal.textContent=modalQty}
+        document.getElementById('qtyMinus').onclick=()=>{if(modalQty>1)modalQty--; qtyVal.textContent=modalQty}
+        document.getElementById('addToCartModal').onclick=()=>{
+            const p = produtos.find(x=>x.id===modalId);
+            if(!p) return; if(modalQty>p.quantidade){showToast('Quantidade maior que o estoque disponível');return}
+            const inCart = cart.find(i=>i.id===p.id);
+            if(inCart){inCart.quantidade += modalQty; if(!inCart.imagem) inCart.imagem = p.imagem;} else cart.push({id:p.id,produto:p.produto,categoria:p.categoria,quantidade:modalQty,valor_unitario:p.valor_unitario,imagem:p.imagem});
+            p.quantidade -= modalQty; overlay.classList.remove('open'); renderProducts(); updateCartUI(); showToast(`${modalQty}x ${p.produto} adicionado${modalQty>1?'s':''} ao carrinho`);
+        }
+
+        /* cart drawer controls */
+        document.getElementById('openCartBtn').onclick=()=>{cartDrawer.classList.add('open')}
+        document.getElementById('closeCart').onclick=()=>{cartDrawer.classList.remove('open')}
+        document.getElementById('continueBtn').onclick=()=>{cartDrawer.classList.remove('open')}
+        document.getElementById('clearCartBtn').onclick = () => {
+    clearCart();
+};
+        document.getElementById('goCheckout').onclick=()=>{
+            if(cart.length===0){alert('Adicione produtos antes de finalizar.');return}
+            const compra = {produtos:cart,total:cart.reduce((a,b)=>a+b.quantidade*b.valor_unitario,0)}; localStorage.setItem('lojaCarrinho',JSON.stringify(compra)); window.location.href='checkout.html';
+        }
+
+        const splashScreen = document.getElementById('splashScreen');
+        if(splashScreen){setTimeout(()=>splashScreen.classList.add('is-hidden'),1800)}
+
+        /* init */
+        const productCountEl = document.getElementById('productCount');
+        function refreshProductCount(){
+            if(productCountEl){ productCountEl.textContent = `${produtos.length} Produtos`; }
+        }
+        renderFilters(); renderProducts(); updateCartUI(); refreshProductCount();
+    </script>
+</body>
+</html>
